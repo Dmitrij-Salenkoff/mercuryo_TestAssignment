@@ -53,9 +53,7 @@ def upsert_batch(
         ON CONFLICT (item_id, version) DO NOTHING
     """
 
-    history_data = [
-        (item["id"], item["value"], item["version"], source_date) for item in items
-    ]
+    history_data = [(item["id"], item["value"], item["version"], source_date) for item in items]
     cur.executemany(history_sql, history_data)
     history_count = cur.rowcount
 
@@ -86,24 +84,24 @@ def run_ingest(
     total_current = 0
     page_num = 0
 
-    with get_connection(db_dsn) as conn:
-        with conn.cursor() as cur:
-            for items in fetch_pages(api_url, date, limit):
-                page_num += 1
-                history_count, current_count = upsert_batch(cur, items, date)
-                total_history += history_count
-                total_current += current_count
+    with get_connection(db_dsn) as conn, conn.cursor() as cur:
+        for items in fetch_pages(api_url, date, limit):
+            page_num += 1
+            history_count, current_count = upsert_batch(cur, items, date)
+            total_history += history_count
+            total_current += current_count
 
-                conn.commit()
+            conn.commit()
 
-                print(f"Page {page_num}: ingested {len(items)} records")
+            print(f"Page {page_num}: ingested {len(items)} records")
 
-    print(f"Total: {total_history} records in history, {total_current} updates current")
+    print(f"Total: {total_history} records in history, {total_current} updates in current")
 
 
 if __name__ == "__main__":
-    from mta.config import get_settings
     import sys
+
+    from mta.config import get_settings
 
     settings = get_settings()
     date: str = sys.argv[1]

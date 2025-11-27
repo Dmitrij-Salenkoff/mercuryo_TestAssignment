@@ -1,6 +1,5 @@
 import random
 from datetime import datetime
-from typing import Optional
 
 from fastapi import FastAPI, Query
 
@@ -42,9 +41,7 @@ def generate_large_dataset(date_str: str, total_records: int = 10000) -> list[di
         record_id = random.randint(1, total_records // 3)
         version = random.randint(1, 10)
         name = random.choice(names)
-        suffix = random.choice(
-            ["", "_new", "_old", "_updated", "_final", "_v2", "_obsolete"]
-        )
+        suffix = random.choice(["", "_new", "_old", "_updated", "_final", "_v2", "_obsolete"])
 
         items.append(
             {
@@ -61,7 +58,7 @@ def generate_large_dataset(date_str: str, total_records: int = 10000) -> list[di
 async def get_data(
     limit: int = Query(default=100, ge=1, le=1000),
     offset: int = Query(default=0, ge=0),
-    date: Optional[str] = Query(default=None),
+    date: str | None = Query(default=None),
 ):
     if date is None:
         date = datetime.now().strftime("%Y-%m-%d")
